@@ -125,4 +125,4 @@ Tarife: 1 saate kadar 50 TL, 2 saate kadar 80 TL, 4 saate kadar 150 TL, sonrası
 
 ## Lisans
 
-Projede AGPL-3.0 lisanslı Ultralytics kütüphanesi ve plaka modeli kullanıldığı için proje de AGPL-3.0 ile lisanslandı.
+Projede AGPL-3.0 lisanslı Ultralytics kütüphanesi ve plaka modeli kullanıldığı için proje de AGPL-3.0 ile lisanslandı. Veri setleri repoda yok; Kaggle sayfalarına göre Turkish License Plate Dataset CC0 (kamu malı), Synthetic Turkish License Plates GPL-2.0 lisanslı.
