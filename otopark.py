@@ -47,6 +47,11 @@ def kart_yap(plaka, giris, cikis, sure, ucret, giris_foto, cikis_foto):
 for saat, kamera, foto in senaryo:
     plaka = fotodan_oku(model, ocr, cv2.imread(klasor + "/" + foto))
 
+    # bos plakayla giris acilirsa okunamayan baska bir cikis onunla eslesiyor
+    if not plaka:
+        logging.warning(f"{saat} {kamera}: plaka okunamadi, atladim")
+        continue
+
     if kamera == "giris":
         iceride[plaka] = [saat, foto]
         logging.info(f"{saat} giris: {plaka}")
