@@ -1,6 +1,6 @@
 # Plaka Okuma ve Otopark Giriş-Çıkış Sistemi
 
-*Turkish license plate recognition (YOLO + OCR) with parking entry/exit matching and fee calculation. Compared Tesseract, EasyOCR and fast-plate-ocr; fast-plate-ocr read 50/50 real plates correctly at ~16 ms.*
+*Turkish license plate recognition (YOLO + OCR) with parking entry/exit matching and fee calculation. Compared Tesseract, EasyOCR and fast-plate-ocr; fast-plate-ocr read 50/50 real plate images correctly at ~16 ms.*
 
 Kamera görüntüsünden araç plakasını bulup okuyan (YOLO + OCR), aynı aracın giriş ve çıkışını eşleştirip kalış süresini ve ücretini hesaplayan bir sistem.
 
@@ -19,14 +19,15 @@ Kamera görüntüsünden araç plakasını bulup okuyan (YOLO + OCR), aynı arac
 | `plaka_yardimci.py` | ortak fonksiyonlar: görüntü ön işleme, plaka arama, fotoğraftan plaka okuma, ücret |
 | `plaka_bul.py` | aşama 1: 300 fotoğrafta plakayı bulup `kirpintilar/` klasörüne kesiyor |
 | `ocr_karsilastirma.py` | aşama 1: Tesseract, EasyOCR ve fast-plate-ocr karşılaştırması |
-| `etiketler.csv` | elle etiketlenen 50 gerçek plaka |
+| `etiketler.csv` | elle etiketlenen 50 gerçek plaka görüntüsü (47 farklı plaka) |
 | `video_olustur.py` | aşama 2: ardışık 300 fotoğrafı `veri/giris_kamerasi.mp4` videosuna çeviriyor |
 | `plaka_okuma.py` | aşama 2: videoda plaka bulup okuma |
 | `arac_grupla.py` | aşama 3: 1955 fotoğrafı okuyup aynı aracın fotoğraflarını grupluyor |
 | `otopark.py` | aşama 3: elle yazılmış bir günlük senaryo, giriş-çıkış eşleştirme, süre, ücret, çıkış kartları |
 | `license-plate-finetune-v1n.pt` | hazır YOLO11 plaka bulma modeli |
+| `calistir.bat` | `ocr_karsilastirma.py` ve `otopark.py`'yi arka arkaya çalıştırıp çıktıyı `calistir_log.txt` dosyasına yazıyor |
 | `requirements.txt` | gerekli kütüphaneler |
-| `veri/`, `sonuclar/`, `ekran_goruntuleri/` | veri, csv sonuçları ve demo videosu, görseller |
+| `veri/`, `sonuclar/`, `ekran_goruntuleri/` | veri, csv sonuçları, görseller |
 
 ## Kurulum
 
@@ -54,8 +55,8 @@ python otopark.py
 
 ## Veri
 
-- **Turkish License Plate Dataset** (Kaggle, smaildurcan): Türkiye'de çekilmiş ~1955 araç fotoğrafı, plaka konumları etiketli, plaka yazısı yok.
-- **Synthetic Turkish License Plates** (Kaggle, tustunkok): 100.000 sentetik türk plakası, dosya adı plakanın kendisi.
+- **[Turkish License Plate Dataset](https://www.kaggle.com/datasets/smaildurcan/turkish-license-plate-dataset)** (Kaggle, smaildurcan): Türkiye'de çekilmiş ~1955 araç fotoğrafı, plaka konumları etiketli, plaka yazısı yok.
+- **[Synthetic Turkish License Plates](https://www.kaggle.com/datasets/tustunkok/synthetic-turkish-license-plates)** (Kaggle, tustunkok): 100.000 sentetik türk plakası, dosya adı plakanın kendisi.
 
 Veri setleri boyutları büyük olduğu için repoya eklenmedi. İkisini de Kaggle'dan indirip şu şekilde yerleştirmek gerekiyor:
 
@@ -81,13 +82,13 @@ veri/
 | EasyOCR | %78 (ön işlemeli %74) | %95,7 (ön işlemeli %95,7) | ~675 ms |
 | **fast-plate-ocr** | **%100** (ön işlemeli %92) | %95,7 (ön işlemeli %96) | **~16 ms** |
 
-Sentetik plakalar 100.000 plakadan her 333.'sü alınarak seçildi. Tablo `sonuclar/ocr_ozet.xlsx` dosyasında.
+Sentetik plakalar 100.000 plakadan her 333.'sü alınarak seçildi. `ocr_karsilastirma.py` bu tabloyu `sonuclar/ocr_ozet.csv` dosyasına yazıyor, Excel hali `sonuclar/ocr_ozet.xlsx`.
 
 OCR modelleri plakanın çerçevesindeki galeri adını ve "TR" yazısını da okuyabiliyor (örnek: `I166AP857KARACAYOZOAT`). `plaka_ara` fonksiyonu okunan metnin içinde plaka kalıbına uyan kısmı arayıp sadece plakayı alıyor. Ana sistemde en doğru ve en hızlı olan fast-plate-ocr kullanıldı.
 
 ### Kamera akışı testi
 
-300 saniyelik videoda 77 farklı plaka okundu. Okunan plakalar ve kaç karede okundukları `sonuclar/okunan_plakalar.csv`, video `sonuclar/sistem_demo.mp4`.
+300 saniyelik videoda 77 farklı plaka okundu. Okunan plakalar ve kaç karede okundukları `sonuclar/okunan_plakalar.csv` dosyasında. İşaretli video repoda yok, `plaka_okuma.py` çalışınca `sonuclar/sistem_demo.mp4` olarak oluşuyor.
 
 ### Otopark sistemi
 
@@ -116,6 +117,7 @@ Tarife: 1 saate kadar 50 TL, 2 saate kadar 80 TL, 4 saate kadar 150 TL, sonrası
 - Plaka bulma modeli hazır model, Türk plakalarıyla yeniden eğitilmedi.
 - Gerçek bir otopark kamerası videosuyla test edilmedi.
 - Kayıtlar csv'ye yazılıyor, veritabanı ve arayüz yok.
+- Gece yarısını geçen kalışlar hesaplanamıyor: süre eksi çıkıyor ve en düşük ücret (50 TL) yazılıyor.
 
 ## Kullanılan kaynaklar
 

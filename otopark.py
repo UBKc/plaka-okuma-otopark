@@ -51,6 +51,10 @@ for saat, kamera, foto in senaryo:
         iceride[plaka] = [saat, foto]
         logging.info(f"{saat} giris: {plaka}")
     else:
+        # girisi olmayan cikis, plaka yanlis okunmus olabilir
+        if plaka not in iceride:
+            logging.warning(f"{saat} cikis: {plaka}, giris kaydi yok, atladim")
+            continue
         giris, giris_foto = iceride.pop(plaka)
         sure = dakikaya_cevir(saat) - dakikaya_cevir(giris)
         ucret = ucret_hesapla(sure)

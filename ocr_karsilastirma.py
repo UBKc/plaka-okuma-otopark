@@ -55,6 +55,7 @@ for veri, yol, gercek in ornekler:
 
 
 # her model icin dogru okuma orani ve ortalama sure
+ozet = []
 for ad in modeller:
     for on_isleme in ["yok", "var"]:
         secilen = [s for s in sonuclar if s[1] == ad and s[2] == on_isleme]
@@ -64,3 +65,9 @@ for ad in modeller:
         sentetik_oran = 100 * sum(s[3] for s in sentetik) / len(sentetik)
         sure = sum(s[4] for s in secilen) / len(secilen)
         logging.info(f"{ad}, on isleme {on_isleme}: gercek %{gercek_oran:.1f}, sentetik %{sentetik_oran:.1f}, {sure:.0f} ms")
+        ozet.append(f"{ad},{on_isleme},{gercek_oran:.1f},{sentetik_oran:.1f},{sure:.1f}\n")
+
+# ayni tabloyu csv'ye yaziyorum
+with open("sonuclar/ocr_ozet.csv", "w", encoding="utf-8-sig") as dosya:
+    dosya.write("model,on_isleme,gercek_dogru_%,sentetik_dogru_%,ortalama_ms\n")
+    dosya.writelines(ozet)
